@@ -33,3 +33,22 @@ Enter the parcel APN in the search field and submit. Hyphens are optional and le
 - Parcel outlines use dark grey (`#4a4a4a`) at 85% opacity with a width that increases from 0.25 px at citywide zoom to 0.7 px for neighborhood and parcel views. Selection highlighting and vacancy context styling are preserved.
 - Clicking a parcel opens its data popup and highlights it at the current map center and zoom.
 - The November 2 build contains no APN or named-place labels on the map, so the requested label darkening could not be applied. APNs are still available in search and parcel details.
+
+## Preparing the Cloudflare static asset
+
+`Assessor-parcel-map-2026-11-24.html` is the authoritative Parcel Atlas source. The repository contains the source map, historical versions, reference materials, and development files. Wrangler serves assets from the generated `public/` directory, which should contain only `index.html`.
+
+From the repository root, run the following with Python 3:
+
+```sh
+python3 prepare-assets.py
+shasum -a 256 Assessor-parcel-map-2026-11-24.html public/index.html
+cmp Assessor-parcel-map-2026-11-24.html public/index.html
+ls -la public
+```
+
+Both SHA-256 values should match, `cmp` should exit successfully, and `index.html` should be the only entry besides `.` and `..`. Preparation reports the size and SHA-256 and stops if it encounters unexpected entries in `public/`. Review and move any unexpected entries before retrying.
+
+After updating the map, rerun preparation and verification. If a new filename becomes authoritative, update the source reference in `prepare-assets.py`, this README, and the macOS launcher together. The generated copy can be recreated at any time and is kept out of Git.
+
+`wrangler.jsonc` defines the static-only `parcel-atlas` Worker and points it at `public/`. The planned architecture is Cloudflare Workers Static Assets on the Free plan. The eventual production hostname is `parcel-atlas.renaissancepetaluma.org`. Deployment, hostname configuration, and public release require separate authorization.
