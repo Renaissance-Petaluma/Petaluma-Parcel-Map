@@ -1,3 +1,6 @@
 /.map-server.pid
 /.map-server.log
 /.map-server.lock/
+
+/public/
+/.wrangler/
